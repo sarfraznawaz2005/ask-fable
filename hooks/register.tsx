@@ -52,13 +52,15 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey) return next(e)
+    // Elsewhere there is no room beside the prompt, so the button goes above it.
+    const isBeside = e.surface === 'terminal' && e.viewport?.isFullscreen === true
+    if (e.props.hasSurvey || isBeside) return next(e)
 
     const isArmed = await read($, armed)
     const { Box, Button } = $.ui.resolve(e)
 
     return (
-      <Box>
+      <Box marginTop={1}>
         <Button
           key="ask"
           label={isArmed ? 'Fable is ON for your next message (click to cancel)' : 'Ask Fable'}
@@ -67,5 +69,26 @@ export const register: Register = on => {
         />
       </Box>
     )
+  })
+
+  // Fullscreen terminal: the right end of the status bar.
+  on('ui.render', { component: 'BesidePrompt', surface: 'terminal' }, async ($, e) => {
+    const isArmed = await read($, armed)
+    const { Box, Client } = $.ui.resolve(e)
+
+    return (
+      // Zero wide, so the message box keeps its width; the button floats from it.
+      <Box width={0} height={1}>
+        <Box position="absolute" bottom={1} right={0} width={13}>
+          <Client key="ask" module="./button.tsx" props={{ isArmed }} width={13} height={1} />
+        </Box>
+      </Box>
+    )
+  })
+
+  on('ui.message', { element: 'ask' }, async ($, e, next) => {
+    await update($, armed, isOn => !isOn)
+
+    return next(e)
   })
 }

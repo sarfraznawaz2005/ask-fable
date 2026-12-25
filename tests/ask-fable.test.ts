@@ -48,3 +48,21 @@ test('one click sends one whole user turn to Fable, and no other', async ($, on)
   expect(models).toEqual(['opus', 'opus', 'opus', 'opus', 'fable', 'fable', 'opus', 'opus', 'opus'])
   await ui.unmount()
 })
+
+test('a click in the status bar turns it on, and a second click off', async $ => {
+  const ui = await $.ui.mount({
+    plugin: 'ask-fable',
+    component: 'BesidePrompt',
+    surface: 'terminal',
+    props: { maxColumns: 40, floatRows: 10, floatColumns: 100, isWorking: false, view: {} },
+  })
+  const click = () => ui.pointer({ type: 'down', x: 2, y: 0, button: 'left' })
+  const label = async () => (await ui.find({ type: 'Text', in: 'ask' }))?.text
+
+  expect(await label()).toBe('[ Ask Fable ]')
+  await click()
+  expect(await label()).toBe('[ Fable: ON ]')
+  await click()
+  expect(await label()).toBe('[ Ask Fable ]')
+  await ui.unmount()
+})
