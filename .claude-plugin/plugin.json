@@ -1,0 +1,6 @@
+{
+  "name": "ask-fable",
+  "version": "0.1.0",
+  "description": "An Ask Fable button: your next message goes to the latest Fable model, then your own model is back.",
+  "types": "./types/index.d.ts"
+}

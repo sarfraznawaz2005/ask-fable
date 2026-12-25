@@ -1,0 +1,5 @@
+{
+  "name": "ask-fable",
+  "owner": { "name": "sarfraznawaz2005" },
+  "plugins": [{ "name": "ask-fable", "source": "./" }]
+}
