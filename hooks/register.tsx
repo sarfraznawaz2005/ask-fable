@@ -4,6 +4,13 @@ import type { Register } from 'claude-code'
 import type { AskFableArmed } from '../types'
 
 const off: AskFableArmed = false
+// The system prompt still names the session's model, so the message corrects it.
+const NOTE =
+  'Model change for this message: the user clicked Ask Fable, and Claude Code now runs this turn on the latest Claude Fable model. ' +
+  'This replaces the line "You are powered by the model named ..." in the system prompt for this turn. ' +
+  'Your model name for this turn is Claude Fable (the newest Fable version and ID listed in the system prompt). ' +
+  'From the next message on, the system prompt line is right again. Do not mention this note unless asked.'
+
 const armed = atom({ plugin: 'ask-fable', key: 'isArmed' } as const, off)
 
 export const register: Register = on => {
@@ -11,9 +18,14 @@ export const register: Register = on => {
   let fableTurn: string | undefined
   let answeredBy: string | undefined
 
-  on('prompt.submit', ($, e, next) => {
+  on('prompt.submit', async ($, e, next) => {
     // A background notice also starts a turn; it must not use up the click.
     isUserPrompt = e.origin.kind === 'composer' && !e.isMeta
+
+    // With a turnId it joins a turn that already runs on the usual model.
+    if (isUserPrompt && e.turnId === undefined && (await read($, armed))) {
+      return next({ ...e, context: [...(e.context ?? []), NOTE] })
+    }
 
     return next(e)
   })

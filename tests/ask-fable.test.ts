@@ -17,8 +17,12 @@ const BAND = {
 
 test('one click sends one whole user turn to Fable, and no other', async ($, on) => {
   const models: string[] = []
+  const notes: number[] = []
   on('ui.toast', () => ({ value: undefined }))
-  on('prompt.submit', (_, e) => ({ text: e.text }))
+  on('prompt.submit', (_, e) => {
+    notes.push(e.context?.length ?? 0)
+    return { text: e.text }
+  })
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
   on('turn.step', async function* (_, e) {
@@ -46,6 +50,7 @@ test('one click sends one whole user turn to Fable, and no other', async ($, on)
   await turn('t4', 'composer')
 
   expect(models).toEqual(['opus', 'opus', 'opus', 'opus', 'fable', 'fable', 'opus', 'opus', 'opus'])
+  expect(notes).toEqual([0, 0, 1, 0])
   await ui.unmount()
 })
 
